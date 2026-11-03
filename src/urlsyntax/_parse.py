@@ -18,6 +18,7 @@ from ._chars import (
 from ._dots import remove_dot_segments
 from ._errors import InvalidURLError
 from ._host import HostKind, canonical_host
+from ._text import exact_text
 
 Scheme = Literal["http", "https"]
 
@@ -107,17 +108,19 @@ def parse_http_url(value: str, *, allow_userinfo: bool = True) -> HttpURL:
     for unreserved characters, and hosts that end in a number without being a
     dotted-decimal IPv4 address. Raises ``TypeError`` when ``value`` is not a ``str``.
     With ``allow_userinfo=False`` a URL carrying ``user@`` or ``user:password@`` is
-    refused, as RFC 9110 section 4.2.4 recommends for untrusted input.
+    refused, as RFC 9110 section 4.2.4 recommends for untrusted input. The option is
+    read by truth value, once, before ``value``.
 
     >>> parse_http_url("HTTP://Example.COM:80").host
     'example.com'
     """
-    if not isinstance(value, str):
+    # Both arguments are read once, here; nothing below sees the caller's objects.
+    refuse_userinfo = not allow_userinfo
+    text = exact_text(value)
+    if text is None:
         raise TypeError("value must be str")
-    # Use the stored text even when a subclass overrides string operations.
-    value = str.__str__(value)
-    check_characters(value)
-    parts = split_reference(value)
+    check_characters(text)
+    parts = split_reference(text)
     scheme = (parts.scheme or "").lower()
     if scheme not in ("http", "https"):
         raise InvalidURLError("unsupported-scheme")
@@ -126,7 +129,7 @@ def parse_http_url(value: str, *, allow_userinfo: bool = True) -> HttpURL:
     userinfo, at, hostport = parts.authority.rpartition("@")
     if at and not only(userinfo, USERINFO):
         raise InvalidURLError("bad-userinfo")
-    if at and not allow_userinfo:
+    if at and refuse_userinfo:
         raise InvalidURLError("userinfo-not-allowed")
     host_text, port_text = _split_port(hostport)
     host, kind = canonical_host(host_text)

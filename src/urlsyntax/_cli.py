@@ -6,10 +6,12 @@ import argparse
 import contextlib
 import sys
 from collections.abc import Iterable, Sequence
-from typing import NoReturn, TextIO
+from typing import BinaryIO, NoReturn, TextIO
 
 from ._errors import InvalidURLError
 from ._parse import parse_http_url
+from ._stdin import stdin_lines
+from ._text import exact_text
 
 
 class _ArgumentParser(argparse.ArgumentParser):
@@ -31,19 +33,24 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(
     argv: Sequence[str] | None = None,
-    stdin: TextIO | None = None,
+    stdin: BinaryIO | None = None,
     stdout: TextIO | None = None,
     stderr: TextIO | None = None,
 ) -> int:
-    """Run the command line and return its exit status (0 ok, 1 invalid, 2 usage)."""
-    out = stdout or sys.stdout
-    err = stderr or sys.stderr
+    """Run the command line and return its exit status (0 ok, 1 invalid, 2 usage).
+
+    ``stdin`` is a binary stream, read only when no URL is given; see ``stdin_lines``.
+    """
+    out = sys.stdout if stdout is None else stdout
+    err = sys.stderr if stderr is None else stderr
+    if argv is not None:
+        argv = [_argument(item) for item in argv]
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             args = _parser().parse_args(argv)
     except SystemExit as stop:
         return int(stop.code or 0)
-    urls: Iterable[str] = args.urls or _lines(stdin or sys.stdin)
+    urls: Iterable[str] = args.urls or stdin_lines(sys.stdin.buffer if stdin is None else stdin)
     status = 0
     try:
         for url in urls:
@@ -61,8 +68,8 @@ def main(
     return status
 
 
-def _lines(stream: TextIO) -> Iterable[str]:
-    for line in stream:
-        text = line.rstrip("\r\n")
-        if text:
-            yield text
+def _argument(item: object) -> str:
+    text = exact_text(item)
+    if text is None:
+        raise TypeError("argv items must be str")
+    return text

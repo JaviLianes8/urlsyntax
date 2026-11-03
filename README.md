@@ -103,7 +103,9 @@ http://example.com/b
 invalid (ambiguous-ipv4)
 ```
 
-With no arguments it reads one URL per line from standard input. `--check` only validates,
+With no arguments it reads one URL per line from standard input, as UTF-8 bytes, exactly as
+written (the [guide](https://github.com/JaviLianes8/urlsyntax/blob/main/GUIDE.md) states the
+line rules). `--check` only validates,
 `--no-userinfo` refuses credentials. Invalid inputs produce a reason code on standard error without echoing the input.
 Usage errors likewise omit arguments, which may contain secrets. The exit status is 0 when every
 URL is valid, 1 when any is invalid, 2 for a usage error. The same command is installed as

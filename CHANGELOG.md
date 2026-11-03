@@ -22,6 +22,16 @@ All notable changes to this project are documented here. The format follows
 - Non-string parser and normalizer arguments now raise `TypeError("value must be str")`
   without echoing the type name, whose length or content is uncontrolled.
 - The incidental top-level `annotations` attribute is removed; it was not in `__all__`.
+- Whether an argument is a string is decided by its real type in one shared check, so
+  an object that only reports `str` through `__class__` now gives `TypeError` with the
+  fixed message (and `False` from `is_valid_http_url`) instead of an error naming its type.
+- `allow_userinfo` is read once by truth value before the URL is examined, so an option
+  whose truth test raises now raises for every input, not only for URLs with userinfo.
+- The CLI reads standard input as bytes under one documented line model (GUIDE): every
+  CR or LF ends a line, empty lines are skipped, other lines are strict UTF-8 checked
+  exactly as written, and each line is handled before anything after its LF is read, so
+  output never depends on the locale or on decoder read-ahead. String subclasses given
+  as command-line arguments are read by their stored contents.
 
 ### Fixed
 
@@ -47,6 +57,12 @@ All notable changes to this project are documented here. The format follows
 - CLI regression contracts require empty stdin to succeed, reject whitespace-only lines,
   and preserve reserved percent escapes and empty query/fragment delimiters, with exact
   status and output checks in normal and check-only modes and through the installed CLI.
+- Family contracts: generated str subclasses that override every string method to lie
+  or raise, fed to every public function and the CLI; a differential stdin model over
+  seeded random byte streams, including a byte-at-a-time reader; every combination of
+  absent, empty and present URL components against an independent model; every
+  `HttpURL` field in equality, copies and pickling; the `allow_userinfo` truth domain;
+  and every invalid base against every kind of reference.
 
 
 ## [0.2.1] - 2026-10-13

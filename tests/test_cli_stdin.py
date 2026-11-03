@@ -12,7 +12,7 @@ from urlsyntax._cli import main
 @pytest.mark.parametrize("check", [False, True], ids=["normal", "check"])
 def test_empty_stdin_succeeds_without_output(check: bool) -> None:
     out, err = io.StringIO(), io.StringIO()
-    code = main(["--check"] if check else [], io.StringIO(""), out, err)
+    code = main(["--check"] if check else [], io.BytesIO(b""), out, err)
     assert (code, out.getvalue(), err.getvalue()) == (0, "", "")
 
 
@@ -21,7 +21,7 @@ def test_empty_stdin_succeeds_without_output(check: bool) -> None:
 @pytest.mark.parametrize("ending", ["\n", "\r\n", ""], ids=["lf", "crlf", "unterminated"])
 def test_whitespace_only_stdin_is_invalid(check: bool, whitespace: str, ending: str) -> None:
     out, err = io.StringIO(), io.StringIO()
-    code = main(["--check"] if check else [], io.StringIO(whitespace + ending), out, err)
+    code = main(["--check"] if check else [], io.BytesIO((whitespace + ending).encode()), out, err)
     assert (code, out.getvalue(), err.getvalue()) == (1, "", "invalid (illegal-character)\n")
 
 
@@ -37,7 +37,7 @@ def test_whitespace_only_stdin_is_invalid(check: bool, whitespace: str, ending: 
 )
 def test_stdin_preserves_reserved_percent_escapes(check: bool, stdin: str, expected: str) -> None:
     out, err = io.StringIO(), io.StringIO()
-    code = main(["--check"] if check else [], io.StringIO(stdin), out, err)
+    code = main(["--check"] if check else [], io.BytesIO(stdin.encode()), out, err)
     assert (code, out.getvalue(), err.getvalue()) == (0, "" if check else expected, "")
 
 
@@ -46,7 +46,7 @@ def test_stdin_preserves_reserved_percent_escapes(check: bool, stdin: str, expec
 def test_stdin_preserves_empty_query_and_fragment(check: bool, delimiter: str) -> None:
     stdin = "http://a/" + delimiter + "\n"
     out, err = io.StringIO(), io.StringIO()
-    code = main(["--check"] if check else [], io.StringIO(stdin), out, err)
+    code = main(["--check"] if check else [], io.BytesIO(stdin.encode()), out, err)
     assert (code, out.getvalue(), err.getvalue()) == (0, "" if check else stdin, "")
 
 
@@ -56,7 +56,7 @@ def test_stdin_preserves_empty_query_and_fragment(check: bool, delimiter: str) -
 def test_unterminated_stdin_line_is_processed(check: bool, invalid: bool, prefix: str) -> None:
     stdin = prefix + ("ftp://bad/" if invalid else "HTTP://A:80/Path")
     out, err = io.StringIO(), io.StringIO()
-    code = main(["--check"] if check else [], io.StringIO(stdin), out, err)
+    code = main(["--check"] if check else [], io.BytesIO(stdin.encode()), out, err)
     assert (code, out.getvalue(), err.getvalue()) == (
         1 if invalid else 0,
         "" if check else prefix + ("" if invalid else "http://a/Path\n"),
@@ -68,7 +68,7 @@ def test_unterminated_stdin_line_is_processed(check: bool, invalid: bool, prefix
 def test_stdin_preserves_case_outside_scheme_and_host(ending: str) -> None:
     stdin = "HTTP://UsEr:PaSs@Example.COM:80/Path?Key=Value#Frag" + ending
     out, err = io.StringIO(), io.StringIO()
-    code = main([], io.StringIO(stdin), out, err)
+    code = main([], io.BytesIO(stdin.encode()), out, err)
     assert (code, out.getvalue(), err.getvalue()) == (
         0,
         "http://UsEr:PaSs@example.com/Path?Key=Value#Frag\n",

@@ -4,7 +4,6 @@ import io
 import os
 import subprocess
 import sys
-from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -16,7 +15,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 
 def _run(argv: list[str], stdin: str = "") -> tuple[int, str, str]:
     out, err = io.StringIO(), io.StringIO()
-    code = main(argv, stdin=io.StringIO(stdin), stdout=out, stderr=err)
+    code = main(argv, stdin=io.BytesIO(stdin.encode()), stdout=out, stderr=err)
     return code, out.getvalue(), err.getvalue()
 
 
@@ -125,26 +124,14 @@ def test_malformed_stdin_encoding_has_a_fixed_diagnostic(argv: list[str], prefix
         1,
         [b"invalid (stdin-decoding-error)"],
     )
-    if argv or not prefix:
-        assert result.stdout == b""
-    else:
-        # Decoder read-ahead determines how much of the valid prefix was processed.
-        assert all(line == b"http://a/" for line in result.stdout.splitlines())
-        assert 0 < len(result.stdout.splitlines()) <= 2000
+    expected = b"" if argv else b"http://a/\n" * prefix.count(b"\n")
+    assert result.stdout.replace(os.linesep.encode(), b"\n") == expected
 
 
-def test_stdin_decoding_failure_retains_output_for_preceding_lines(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    def lines() -> Iterator[str]:
-        yield "HTTP://Example.COM:80/a/../b\n"
-        yield "https://B:443\n"
-        raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
-
-    # Controlled iteration makes the contract independent of decoder read-ahead.
-    monkeypatch.setattr(sys, "stdin", lines())
+def test_stdin_decoding_failure_retains_output_for_preceding_lines() -> None:
+    stdin = b"HTTP://Example.COM:80/a/../b\nhttps://B:443\n\xff\nhttp://after/\n"
     out, err = io.StringIO(), io.StringIO()
-    code = main([], stdout=out, stderr=err)
+    code = main([], io.BytesIO(stdin), out, err)
     assert (code, out.getvalue(), err.getvalue()) == (
         1,
         "http://example.com/b\nhttps://b/\n",

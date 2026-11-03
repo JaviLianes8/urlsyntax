@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from ._errors import InvalidURLError
 from ._parse import parse_http_url
+from ._text import exact_text
 
 
 def is_valid_http_url(value: object, *, allow_userinfo: bool = True) -> bool:
@@ -17,10 +18,12 @@ def is_valid_http_url(value: object, *, allow_userinfo: bool = True) -> bool:
     >>> is_valid_http_url(None)
     False
     """
-    if not isinstance(value, str):
+    refuse_userinfo = not allow_userinfo
+    text = exact_text(value)
+    if text is None:
         return False
     try:
-        parse_http_url(value, allow_userinfo=allow_userinfo)
+        parse_http_url(text, allow_userinfo=not refuse_userinfo)
     except InvalidURLError:
         return False
     return True
