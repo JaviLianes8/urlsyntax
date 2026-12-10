@@ -147,15 +147,14 @@ def test_allow_userinfo_is_read_once_before_the_value(error: BaseException | Non
             is_valid_http_url(url, allow_userinfo=flag)  # type: ignore[arg-type]
 
 
-INVALID_BASES = [
-    t for t in [*TEXT_TOKENS, "", "http://", "http:/a", "//a/", "a"] if not is_valid_http_url(t)
-]
+BASE_CANDIDATES = [*TEXT_TOKENS, "", "http://", "http:/a", "//a/", "a"]
 REFERENCES = ["", "g", "/g", "?q", "#f", "//b/", "http://ok/", "HTTPS://ok/x", "%zz", "ftp://x/"]
 
 
 def test_every_invalid_base_is_refused_for_every_kind_of_reference() -> None:
-    assert len(INVALID_BASES) >= 15
-    for base in INVALID_BASES:
+    invalid = [base for base in BASE_CANDIDATES if not is_valid_http_url(base)]
+    assert len(invalid) >= 15
+    for base in invalid:
         with pytest.raises(InvalidURLError) as parsed:
             parse_http_url(base)
         for reference in REFERENCES:
