@@ -42,11 +42,11 @@
     "licence": "IETF Trust Legal Provisions"
   },
   "whatwg.html": {
-    "url": "https://url.spec.whatwg.org/",
-    "revision": "2026-11-01",
-    "fetched": "2026-11-01",
-    "size": 703601,
-    "sha256": "08cb42a9a8575dab006676378c846fdd8a72d06897c27929aa51eaf099656be4",
+    "url": "https://url.spec.whatwg.org/commit-snapshots/a08ef586d5425254f5555838ab91ef80445b5843/",
+    "revision": "a08ef586d5425254f5555838ab91ef80445b5843",
+    "fetched": "2026-12-11",
+    "size": 750448,
+    "sha256": "96ef5552f9bdcf00075a849c14d14a6b65fc44e09b141f9e846a70e79c2d620f",
     "licence": "WHATWG CC BY 4.0"
   }
 }
