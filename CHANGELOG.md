@@ -63,6 +63,10 @@ All notable changes to this project are documented here. The format follows
   absent, empty and present URL components against an independent model; every
   `HttpURL` field in equality, copies and pickling; the `allow_userinfo` truth domain;
   and every invalid base against every kind of reference.
+- Every refusal in the source is reached by a probe and checked against the RFC 3986
+  grammar; the exact message of each reason is pinned; the rule behind every
+  web-platform-tests refusal is counted at the pinned revision. The WHATWG URL Standard
+  is now fetched from a commit snapshot, so its manifest hash cannot drift.
 
 
 ## [0.2.1] - 2026-10-13
