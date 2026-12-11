@@ -108,7 +108,7 @@ written (the [guide](https://github.com/JaviLianes8/urlsyntax/blob/main/GUIDE.md
 line rules). `--check` only validates,
 `--no-userinfo` refuses credentials. Invalid inputs produce a reason code on standard error without echoing the input.
 Usage errors likewise omit arguments, which may contain secrets. The exit status is 0 when every
-URL is valid, 1 when any is invalid, 2 for a usage error. The same command is installed as
+URL is valid, 1 when any is invalid, 2 for a usage error. A closed output pipe (`| head`) ends the run quietly with 1. The same command is installed as
 `urlsyntax`.
 
 ## API

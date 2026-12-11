@@ -43,6 +43,9 @@ All notable changes to this project are documented here. The format follows
   can no longer bypass checks or cause undocumented exceptions.
 - The CLI stops on stdin decoding failures with status 1 and the fixed diagnostic
   `invalid (stdin-decoding-error)`, without a traceback or input contents.
+- The CLI exits quietly with status 1 when its standard output is closed early (for
+  example `urlsyntax < urls.txt | head -c 10`) instead of printing an `OSError` or
+  `BrokenPipeError` traceback. Windows reports a closed pipe as `EINVAL`, handled the same.
 
 ### Added
 

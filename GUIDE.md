@@ -11,8 +11,8 @@ hashable `HttpURL`. `normalize(value)` returns its string form. Both raise
 or invalid strings. The option follows normal Python truth testing and is read once,
 before the value is looked at, so an option whose truth test raises always raises.
 String subclasses are accepted using their stored contents, ignoring overridden
-string methods. This also applies to both `resolve` arguments and to the command-line
-arguments passed to `main`. Whether a value is a string is decided by its real type,
+string methods. This also applies to both `resolve` arguments and to the CLI's
+URL arguments. Whether a value is a string is decided by its real type,
 so an object that only reports `str` through `__class__` is a non-string.
 
 `resolve(base, reference)` accepts two strings and returns an HTTP(S) target using
@@ -66,6 +66,8 @@ reserved escapes and trailing slashes remain meaningful.
 `python -m urlsyntax` and `urlsyntax` accept URL arguments or one URL per stdin line.
 `--check` suppresses normal forms; `--no-userinfo` rejects even empty userinfo.
 Exit status: 0 success, 1 invalid input, 2 invalid usage.
+If standard output is closed early (for example piped into `head`), the command stops
+quietly with status 1 and no traceback.
 Invalid-input stderr contains only `invalid (reason)`; usage diagnostics omit arguments.
 
 Standard input is read only when no URL argument is given, and always as bytes, so

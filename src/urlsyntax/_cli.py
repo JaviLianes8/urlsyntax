@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import errno
+import io
 import sys
 from collections.abc import Iterable, Sequence
 from typing import BinaryIO, NoReturn, TextIO
@@ -39,6 +41,8 @@ def main(
 ) -> int:
     """Run the command line and return its exit status (0 ok, 1 invalid, 2 usage).
 
+    A closed output pipe ends the run quietly with status 1.
+
     ``stdin`` is a binary stream, read only when no URL is given; see ``stdin_lines``.
     """
     out = sys.stdout if stdout is None else stdout
@@ -62,8 +66,19 @@ def main(
                 continue
             if not args.check:
                 out.write(f"{parsed}\n")
+        out.flush()
     except UnicodeDecodeError:
         err.write("invalid (stdin-decoding-error)\n")
+        return 1
+    except OSError as error:
+        # Windows reports a closed anonymous pipe as EINVAL rather than EPIPE.
+        if not isinstance(error, BrokenPipeError) and not (
+            sys.platform == "win32" and error.errno == errno.EINVAL
+        ):
+            raise
+        # Keep the interpreter's final flush from retrying a closed stdout pipe.
+        if out is sys.stdout:
+            sys.stdout = io.StringIO()
         return 1
     return status
 
