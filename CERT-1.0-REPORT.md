@@ -23,7 +23,7 @@ Base: `c4c977c` (0.2.1, the release on PyPI).
 | 14 | sdist and wheel contents | PASS | Inspected at `0af94bc` (below) |
 | 15 | Gates exit 0 alone | PASS | On a clean clone of `0af94bc`: `ruff format --check .`, `ruff check .`, `mypy --strict src`, `pytest` each exit 0 (`pytest` alone: 561 passed, 12 skipped, the opt-in fetched-source and wheel tests) |
 | 16 | Independent reviewer | PASS | Independent reviewer, 2026-12-11: items 1 to 16, 18 and 19 PASS on the certified code, nothing open |
-| 17 | PR, trace guard | PASS | PR #4 from `release/1.0.0`, trace guard CLEAN, squash-merged into `main` and published to PyPI as 1.0.0 on 2026-12-11 |
+| 17 | PR, trace guard | PASS | PR #4 from `release/1.0.0`, trace guard CLEAN, squash-merged into `main` as `1c547d5`, published to PyPI as 1.0.0 on 2026-12-11 |
 | 18 | Mutation round | PASS | 27 mutations at `0af94bc`, all killed (table below); earlier rounds: 20 author and 13 lens E mutations, the 58 of the 2026-12-11 lens E round, every survivor closed by a contract |
 | 19 | Five QA lenses | PASS | Independent lenses a to e on 2026-12-11: a and c failed the first round, both findings fixed in `0af94bc` and re-verified PASS; b, d and e PASS (below) |
 
