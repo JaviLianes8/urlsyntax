@@ -1,6 +1,6 @@
 # urlsyntax 1.0.0 certification report
 
-Branch `release/1.0.0`, PR #4. Certified code at `0af94bc`; later commits change this report only.
+Branch `release/1.0.0`, PR #4. Certified code at `0af94bc`; later commits change only this report and the CHANGELOG date.
 Base: `c4c977c` (0.2.1, the release on PyPI).
 
 ## Scorecard (final, at `0af94bc`)
@@ -18,14 +18,14 @@ Base: `c4c977c` (0.2.1, the release on PyPI).
 | 9 | Seeded fuzz, no crash, hang or blow-up | PASS | 30,000 grammar-oracle URLs twice (seeds 9110, 3986), 20,000 IPv6 candidates, 5,000 resolution cases, seeded stdin streams, linear-time contracts on long paths, hosts and ports |
 | 10 | Every interpreter on this PC | PASS | 573 passed, 0 skipped on each of eight builds (table below) |
 | 11 | README | PASS | `twine check --strict` PASSED; examples executed; absolute links |
-| 12 | CHANGELOG dated 1.0.0 | PASS | `## [1.0.0] - 2026-11-01` |
+| 12 | CHANGELOG dated 1.0.0 | PASS | `## [1.0.0] - 2026-12-11`, the publish day |
 | 13 | pyproject | PASS | 1.0.0, Production/Stable, Python 3.10 to 3.14, MIT, Homepage/Source/Issues/Changelog, keywords, no runtime dependencies |
 | 14 | sdist and wheel contents | PASS | Inspected at `0af94bc` (below) |
 | 15 | Gates exit 0 alone | PASS | On a clean clone of `0af94bc`: `ruff format --check .`, `ruff check .`, `mypy --strict src`, `pytest` each exit 0 (`pytest` alone: 561 passed, 12 skipped, the opt-in fetched-source and wheel tests) |
-| 16 | Independent reviewer | pending | Run by the maintainer |
-| 17 | PR, trace guard | pending | PR #4 open from `release/1.0.0`; merge and PyPI publish by the maintainer |
+| 16 | Independent reviewer | PASS | Independent reviewer, 2026-12-11: items 1 to 16, 18 and 19 PASS on the certified code, nothing open |
+| 17 | PR, trace guard | PASS | PR #4 from `release/1.0.0`, trace guard CLEAN, squash-merged into `main` and published to PyPI as 1.0.0 on 2026-12-11 |
 | 18 | Mutation round | PASS | 27 mutations at `0af94bc`, all killed (table below); earlier rounds: 20 author and 13 lens E mutations, the 58 of the 2026-12-11 lens E round, every survivor closed by a contract |
-| 19 | Five QA lenses | pending | Run by the maintainer |
+| 19 | Five QA lenses | PASS | Independent lenses a to e on 2026-12-11: a and c failed the first round, both findings fixed in `0af94bc` and re-verified PASS; b, d and e PASS (below) |
 
 ## Validation coverage (items 5, 6, 7)
 
@@ -134,7 +134,7 @@ closed-pipe handling added after the 2026-12-11 lenses.
 ## QA lens round of 2026-12-11 (on `bd03f0a`)
 
 Lenses b, d and e passed (lens e: 58 of 58 mutations killed); lenses a and c failed on
-two findings, both fixed in `0af94bc`:
+two findings, both fixed in `0af94bc` and re-verified PASS by the same lenses:
 
 - a: GUIDE named `main`, a private function, when describing the command line; it now
   says "the CLI's URL arguments".
@@ -151,4 +151,3 @@ Five author-run lens rounds on 2026-11-01 reported 17 findings (A-01, B-01, C-01
 E-001 to E-013); each was fixed with a contract that failed first, and every reported
 mutation was re-applied and killed. Fix commits: `37bddaa`, `2d6b2b3`, `17aaec8`, `5d0f84d`,
 `67b0695`, then `8f4805c` (one string boundary and one stdin model, with family contracts).
-The independent lens verdicts (item 19) and the reviewer (item 16) are pending.
