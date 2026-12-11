@@ -6,25 +6,33 @@ from ._chars import PATH, QUERY, only
 from ._dots import remove_dot_segments
 from ._errors import InvalidURLError
 from ._parse import Parts, check_characters, parse_http_url, split_reference
+from ._text import exact_text
 
 
 def resolve(base: str, reference: str) -> str:
     """Resolve ``reference`` against the http or https URL ``base``.
 
     Runs the strict algorithm of RFC 3986 section 5.2 and returns the target as
-    recomposed by section 5.3, not normalized. ``base`` must pass ``parse_http_url``,
-    ``reference`` must be URI text, and the target must itself be a valid http or
-    https URL, so ``"mailto:x"`` or ``"http:g"`` raise ``InvalidURLError``. An empty
-    reference gives the base without its fragment.
+    recomposed by section 5.3, not normalized. ``base`` is checked first and must pass
+    ``parse_http_url``, ``reference`` must be URI text, and the target must itself be a
+    valid http or https URL, so ``"mailto:x"`` or ``"http:g"`` raise ``InvalidURLError``.
+    An empty reference gives the base without its fragment.
+
+    >>> resolve("https://example.com/a/b", "../c")
+    'https://example.com/c'
     """
-    if not isinstance(base, str) or not isinstance(reference, str):
+    base_text, reference_text = exact_text(base), exact_text(reference)
+    if base_text is None or reference_text is None:
         raise TypeError("base and reference must be str")
+    base, reference = base_text, reference_text
     parse_http_url(base)
     if reference:
         check_characters(reference)
     ref = split_reference(reference)
     # Check the reference itself: a segment that ".." removes must still be valid text.
     if not only(ref.path, PATH):
+        raise InvalidURLError("bad-path")
+    if ref.scheme is None and ref.authority is None and ":" in ref.path.split("/", 1)[0]:
         raise InvalidURLError("bad-path")
     if ref.query is not None and not only(ref.query, QUERY):
         raise InvalidURLError("bad-query")

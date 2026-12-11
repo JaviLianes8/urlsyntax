@@ -18,6 +18,7 @@ from ._chars import (
 from ._dots import remove_dot_segments
 from ._errors import InvalidURLError
 from ._host import HostKind, canonical_host
+from ._text import exact_text
 
 Scheme = Literal["http", "https"]
 
@@ -61,6 +62,14 @@ class HttpURL:
     ``fragment`` are None when absent and ``""`` when present but empty. ``port`` is
     None when it is absent, empty or the default for the scheme. An IPv6 ``host`` is
     written without brackets.
+
+    Direct construction stores fields without validation; use ``parse_http_url``
+    to obtain validated, normalized fields.
+
+    >>> from urlsyntax import parse_http_url
+    >>> url = parse_http_url("https://example.com")
+    >>> (url.host, url.effective_port, str(url))
+    ('example.com', 443, 'https://example.com/')
     """
 
     scheme: Scheme
@@ -74,7 +83,12 @@ class HttpURL:
 
     @property
     def effective_port(self) -> int:
-        """The port a client connects to: ``port``, or 80 / 443 when it is None."""
+        """The explicit port or the scheme default.
+
+        >>> from urlsyntax import parse_http_url
+        >>> parse_http_url("http://example.com:0").effective_port
+        0
+        """
         return self.port if self.port is not None else _DEFAULT_PORT[self.scheme]
 
     def __str__(self) -> str:
@@ -94,12 +108,19 @@ def parse_http_url(value: str, *, allow_userinfo: bool = True) -> HttpURL:
     for unreserved characters, and hosts that end in a number without being a
     dotted-decimal IPv4 address. Raises ``TypeError`` when ``value`` is not a ``str``.
     With ``allow_userinfo=False`` a URL carrying ``user@`` or ``user:password@`` is
-    refused, as RFC 9110 section 4.2.4 recommends for untrusted input.
+    refused, as RFC 9110 section 4.2.4 recommends for untrusted input. The option is
+    read by truth value, once, before ``value``.
+
+    >>> parse_http_url("HTTP://Example.COM:80").host
+    'example.com'
     """
-    if not isinstance(value, str):
-        raise TypeError(f"expected str, got {type(value).__name__}")
-    check_characters(value)
-    parts = split_reference(value)
+    # Both arguments are read once, here; nothing below sees the caller's objects.
+    refuse_userinfo = not allow_userinfo
+    text = exact_text(value)
+    if text is None:
+        raise TypeError("value must be str")
+    check_characters(text)
+    parts = split_reference(text)
     scheme = (parts.scheme or "").lower()
     if scheme not in ("http", "https"):
         raise InvalidURLError("unsupported-scheme")
@@ -108,7 +129,7 @@ def parse_http_url(value: str, *, allow_userinfo: bool = True) -> HttpURL:
     userinfo, at, hostport = parts.authority.rpartition("@")
     if at and not only(userinfo, USERINFO):
         raise InvalidURLError("bad-userinfo")
-    if at and not allow_userinfo:
+    if at and refuse_userinfo:
         raise InvalidURLError("userinfo-not-allowed")
     host_text, port_text = _split_port(hostport)
     host, kind = canonical_host(host_text)

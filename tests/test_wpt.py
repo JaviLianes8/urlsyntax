@@ -75,17 +75,22 @@ def test_accepted_inputs_normalize_like_the_browser_href(urls: list[dict[str, An
 
 def test_resolved_references_agree_with_the_browser(urls: list[dict[str, Any]]) -> None:
     checked = 0
+    rejected_colons = 0
     for case in urls:
         if is_valid_http_url(case["input"]) or not _is_http_base(case.get("base")):
             continue
         try:
             target = resolve(case["base"], case["input"])
-        except InvalidURLError:
+        except InvalidURLError as error:
+            if case["input"].startswith(":") and error.reason == "bad-path":
+                rejected_colons += 1
             continue
         assert not case.get("failure"), case
         assert _whatwg_view(normalize(target)) == normalize(case["href"]), case
         checked += 1
-    assert checked >= 30
+    # Eight browser-accepted references violate RFC 3986 path-noscheme.
+    assert rejected_colons == 8
+    assert checked >= 26
 
 
 def _plain_uri_text(href: str) -> bool:
@@ -131,3 +136,43 @@ def test_ascii_hosts_follow_the_browser_domain_parser(hosts: list[dict[str, Any]
             assert not is_valid_http_url(url), case
         else:
             assert parse_http_url(url).host == case["output"], case
+
+
+def _reasons(cases: list[dict[str, Any]]) -> dict[str, int]:
+    tally: dict[str, int] = {}
+    for case in cases:
+        try:
+            parse_http_url(case["input"])
+        except InvalidURLError as error:
+            tally[error.reason] = tally.get(error.reason, 0) + 1
+    return dict(sorted(tally.items()))
+
+
+def test_the_rule_behind_every_refusal_is_pinned(urls: list[dict[str, Any]]) -> None:
+    # Counts at the pinned revision. Inputs the browser also refuses:
+    assert _reasons([c for c in urls if c.get("failure")]) == {
+        "ambiguous-ipv4": 40,
+        "bad-host": 2,
+        "bad-ipv6": 23,
+        "bad-percent-escape": 4,
+        "bad-port": 4,
+        "empty": 1,
+        "empty-host": 7,
+        "host-escape": 57,
+        "illegal-character": 63,
+        "missing-authority": 10,
+        "port-out-of-range": 4,
+        "unsupported-scheme": 54,
+    }
+    # Inputs the browser repairs (spaces, backslashes, relative or non-http references):
+    assert _reasons([c for c in urls if not c.get("failure")]) == {
+        "ambiguous-ipv4": 15,
+        "bad-fragment": 1,
+        "bad-percent-escape": 9,
+        "bad-userinfo": 4,
+        "empty": 4,
+        "host-escape": 2,
+        "illegal-character": 167,
+        "missing-authority": 21,
+        "unsupported-scheme": 319,
+    }

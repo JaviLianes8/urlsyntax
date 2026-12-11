@@ -6,6 +6,72 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-11
+
+### Stable
+
+- The nine exported names, parsing and normalization rules, reference resolution,
+  immutable `HttpURL` fields and the eighteen `Reason` codes are stable.
+- Python 3.10 and later, no runtime dependencies, and inline type information.
+
+### Changed
+
+- CLI invalid-input diagnostics now print only the reason code, without the URL.
+  Usage errors print a fixed message without arguments. This avoids exposing secrets
+  outside userinfo and bounds diagnostics even for very long or malformed inputs.
+- Non-string parser and normalizer arguments now raise `TypeError("value must be str")`
+  without echoing the type name, whose length or content is uncontrolled.
+- The incidental top-level `annotations` attribute is removed; it was not in `__all__`.
+- Whether an argument is a string is decided by its real type in one shared check, so
+  an object that only reports `str` through `__class__` now gives `TypeError` with the
+  fixed message (and `False` from `is_valid_http_url`) instead of an error naming its type.
+- `allow_userinfo` is read once by truth value before the URL is examined, so an option
+  whose truth test raises now raises for every input, not only for URLs with userinfo.
+- The CLI reads standard input as bytes under one documented line model (GUIDE): every
+  CR or LF ends a line, empty lines are skipped, other lines are strict UTF-8 checked
+  exactly as written, and each line is handled before anything after its LF is read, so
+  output never depends on the locale or on decoder read-ahead. String subclasses given
+  as command-line arguments are read by their stored contents.
+
+### Fixed
+
+- `resolve` rejects a literal colon in the first segment of a scheme-less relative
+  path with `bad-path`, even when dot-segment removal would erase that segment.
+  Explicit `./:x`, absolute `/:x`, later-segment colons and encoded `%3Ax` remain valid.
+- String subclasses are validated using their stored string contents across parsing,
+  validation, normalization and both resolution arguments. Overridden string methods
+  can no longer bypass checks or cause undocumented exceptions.
+- The CLI stops on stdin decoding failures with status 1 and the fixed diagnostic
+  `invalid (stdin-decoding-error)`, without a traceback or input contents.
+- The CLI exits quietly with status 1 when its standard output is closed early (for
+  example `urlsyntax < urls.txt | head -c 10`) instead of printing an `OSError` or
+  `BrokenPipeError` traceback. Windows reports a closed pipe as `EINVAL`, handled the same.
+
+### Added
+
+- Runnable API examples, a stable-contract guide, freshly verified specification
+  fixtures, seeded property tests and installed-wheel upgrade checks from 0.2.1.
+- CLI regression contracts require output from valid lines processed before a stdin
+  decoding failure to be retained, including a deterministic incremental-input check.
+- CLI regression contracts require status 1 after invalid-then-valid arguments or
+  stdin in normal and check-only modes, and preserve repeated stdin output and diagnostics.
+- CLI regression contracts cover unterminated final stdin lines in normal and check-only
+  modes and preserve mixed-case userinfo, path, query and fragment, including installed CLI checks.
+- CLI regression contracts require empty stdin to succeed, reject whitespace-only lines,
+  and preserve reserved percent escapes and empty query/fragment delimiters, with exact
+  status and output checks in normal and check-only modes and through the installed CLI.
+- Family contracts: generated str subclasses that override every string method to lie
+  or raise, fed to every public function and the CLI; a differential stdin model over
+  seeded random byte streams, including a byte-at-a-time reader; every combination of
+  absent, empty and present URL components against an independent model; every
+  `HttpURL` field in equality, copies and pickling; the `allow_userinfo` truth domain;
+  and every invalid base against every kind of reference.
+- Every refusal in the source is reached by a probe and checked against the RFC 3986
+  grammar; the exact message of each reason is pinned; the rule behind every
+  web-platform-tests refusal is counted at the pinned revision. The WHATWG URL Standard
+  is now fetched from a commit snapshot, so its manifest hash cannot drift.
+
+
 ## [0.2.1] - 2026-10-13
 
 ### Changed
