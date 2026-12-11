@@ -1,9 +1,9 @@
 # urlsyntax 1.0.0 certification report
 
-Branch `release/1.0.0`, PR #4. Certified code at `bd03f0a`; later commits change this report only.
+Branch `release/1.0.0`, PR #4. Certified code at `0af94bc`; later commits change this report only.
 Base: `c4c977c` (0.2.1, the release on PyPI).
 
-## Scorecard (final, at `bd03f0a`)
+## Scorecard (final, at `0af94bc`)
 
 | # | Item | Verdict | Evidence |
 | --- | --- | --- | --- |
@@ -12,19 +12,19 @@ Base: `c4c977c` (0.2.1, the release on PyPI).
 | 3 | Docstrings with runnable examples | PASS | Every public name and the `Literal` aliases carry `>>>` examples; module doctests, README and GUIDE examples run in `test_docs` |
 | 4 | Typed end to end | PASS | `mypy --strict src tests` clean; `py.typed` in the wheel; `test_typing` type-checks an external consumer against the installed wheel on every interpreter below |
 | 5 | Typed, documented, safe errors | PASS | `InvalidURLError(ValueError)` with a `reason`; the message of each reason pinned word for word in `test_error_messages`; messages never repeat the input; CLI prints `invalid (<reason>)` only |
-| 6 | Contract asserts the full promise | PASS | 568 tests; every raise site reached and pinned (below) |
+| 6 | Contract asserts the full promise | PASS | 573 tests; every raise site reached and pinned (below) |
 | 7 | Real ground truth | PASS | RFC 3986, RFC 9110, RFC 5952, the WHATWG URL Standard at commit `a08ef58` and WPT `urltestdata.json`/`toascii.json` at `745b9bf`, all fetched and hash-checked against `tests/upstream/MANIFEST.json`; oracles: hand-translated RFC 3986 ABNF, `ipaddress`, `urllib.parse` |
 | 8 | Real e2e incl. PyPI upgrade | PASS | `test_e2e_wheel` on every interpreter: wheel built, installed in a fresh venv, used with `-I` from an empty directory, console script and `python -m` driven by subprocess (arguments, stdin, check-only, usage errors), then PyPI 0.2.1 installed and upgraded in place |
 | 9 | Seeded fuzz, no crash, hang or blow-up | PASS | 30,000 grammar-oracle URLs twice (seeds 9110, 3986), 20,000 IPv6 candidates, 5,000 resolution cases, seeded stdin streams, linear-time contracts on long paths, hosts and ports |
-| 10 | Every interpreter on this PC | PASS | 568 passed, 0 skipped on each of eight builds (table below) |
+| 10 | Every interpreter on this PC | PASS | 573 passed, 0 skipped on each of eight builds (table below) |
 | 11 | README | PASS | `twine check --strict` PASSED; examples executed; absolute links |
 | 12 | CHANGELOG dated 1.0.0 | PASS | `## [1.0.0] - 2026-11-01` |
 | 13 | pyproject | PASS | 1.0.0, Production/Stable, Python 3.10 to 3.14, MIT, Homepage/Source/Issues/Changelog, keywords, no runtime dependencies |
-| 14 | sdist and wheel contents | PASS | Inspected at `bd03f0a` (below) |
-| 15 | Gates exit 0 alone | PASS | On a clean clone of `bd03f0a`: `ruff format --check .`, `ruff check .`, `mypy --strict src`, `pytest` each exit 0 (`pytest` alone: 552 passed, 13 skipped, the opt-in fetched-source and wheel tests) |
+| 14 | sdist and wheel contents | PASS | Inspected at `0af94bc` (below) |
+| 15 | Gates exit 0 alone | PASS | On a clean clone of `0af94bc`: `ruff format --check .`, `ruff check .`, `mypy --strict src`, `pytest` each exit 0 (`pytest` alone: 561 passed, 12 skipped, the opt-in fetched-source and wheel tests) |
 | 16 | Independent reviewer | pending | Run by the maintainer |
 | 17 | PR, trace guard | pending | PR #4 open from `release/1.0.0`; merge and PyPI publish by the maintainer |
-| 18 | Mutation round | PASS | 25 mutations at `bd03f0a`, all killed (table below); earlier rounds: 20 author and 13 lens E mutations, every survivor closed by a contract |
+| 18 | Mutation round | PASS | 27 mutations at `0af94bc`, all killed (table below); earlier rounds: 20 author and 13 lens E mutations, the 58 of the 2026-12-11 lens E round, every survivor closed by a contract |
 | 19 | Five QA lenses | pending | Run by the maintainer |
 
 ## Validation coverage (items 5, 6, 7)
@@ -63,42 +63,43 @@ entries re-fetch and verify with `scripts/fetch_upstream.py`.
 
 ## Interpreters (items 8, 10)
 
-Clean clone of `bd03f0a`, fresh venv per interpreter, fetched sources enabled,
+Clean clone of `0af94bc`, fresh venv per interpreter, fetched sources enabled,
 `URLSYNTAX_E2E=1 URLSYNTAX_E2E_PYPI=1`:
 
 | Interpreter | Origin | Result |
 | --- | --- | --- |
-| CPython 3.10.19 | uv build | 568 passed, 0 skipped |
-| CPython 3.11.9 | python.org, py launcher | 568 passed, 0 skipped |
-| CPython 3.12.12 | uv build | 568 passed, 0 skipped |
-| CPython 3.13.2 | `C:\Python313` | 568 passed, 0 skipped |
-| CPython 3.13.17 | python.org, py launcher | 568 passed, 0 skipped |
-| CPython 3.14.2 | uv build | 568 passed, 0 skipped |
-| CPython 3.14.2t (free-threaded) | uv build | 568 passed, 0 skipped |
-| CPython 3.14.4 | WSL Ubuntu `python3.14` | 568 passed, 0 skipped |
+| CPython 3.10.19 | uv build | 573 passed, 0 skipped |
+| CPython 3.11.9 | python.org, py launcher | 573 passed, 0 skipped |
+| CPython 3.12.12 | uv build | 573 passed, 0 skipped |
+| CPython 3.13.2 | `C:\Python313` | 573 passed, 0 skipped |
+| CPython 3.13.17 | python.org, py launcher | 573 passed, 0 skipped |
+| CPython 3.14.2 | uv build | 573 passed, 0 skipped |
+| CPython 3.14.2t (free-threaded) | uv build | 573 passed, 0 skipped |
+| CPython 3.14.4 | WSL Ubuntu `python3.14` | 573 passed, 0 skipped |
 
 The four launcher entries that pointed into a deleted scratch folder were not used; the
 same versions were run from the uv builds above.
 
 ## Archives (item 14)
 
-Built from a clean clone of `bd03f0a`; `twine check --strict` PASSED for both.
+Built from a clean clone of `0af94bc`; `twine check --strict` PASSED for both.
 
 - Wheel `urlsyntax-1.0.0-py3-none-any.whl`, SHA-256
-  `b2bd9e809389ae44725543c02fe06755e59a1df4e3d751f1728988d8e7789623`: fourteen modules,
+  `4dbcb759aadf406678bd4a3ce4b55bac9010720a81daa9cda58fc5bdb5da1f31`: fourteen modules,
   `py.typed`, entry point, metadata and `licenses/LICENSE`.
 - Sdist `urlsyntax-1.0.0.tar.gz`, SHA-256
-  `41a575518b8ad7dd64ddd73720fe2fb3da4fb3a76d953ecf1603f79babe5ed04`: `src`, the tests,
+  `cc224752d9db6d1fe5c66d9fe0107171e3b69895b777b5e13542f18582fdae4d`: `src`, the tests,
   `tests/data/rfc_examples.json` (short example values with their RFC section),
   `tests/upstream/MANIFEST.json` (metadata only), the fetch script, README, GUIDE,
   CHANGELOG, LICENSE and pyproject. No fetched RFC, WHATWG or WPT text, no caches, scratch
   files or this report.
 
-## Mutation round (item 18), at `bd03f0a`
+## Mutation round (item 18), at `0af94bc`
 
 Each mutation applied alone to a fresh copy of the tree, bytecode writing off, the whole
 suite run with `-x` and fetched sources present (CPython 3.13.17). Baseline green before
-the round. 25 of 25 killed; none was caught by a timing test.
+the round. 27 of 27 killed; none was caught by a timing test. U26 and U27 cover the
+closed-pipe handling added after the 2026-12-11 lenses.
 
 | Id | Mutation | File | Caught by |
 | --- | --- | --- | --- |
@@ -115,18 +116,34 @@ the round. 25 of 25 killed; none was caught by a timing test.
 | U11 | trailing `/.` drops the slash | `_dots.py` | `test_dots::test_matches_the_two_buffer_method_on_generated_paths` |
 | U12 | merge ignores an empty base path | `_resolve.py` | `test_resolve::test_merges_with_an_empty_base_path` |
 | U13 | empty reference drops its own query | `_resolve.py` | `test_browser_cases::test_resolution_matches_the_browser` |
-| U14 | network-path reference keeps dot segments | `_resolve.py` | `test_resolve::test_resolves_references[//other.org/a/./../b]` |
+| U14 | network-path reference keeps dot segments | `_resolve.py` | `test_resolve::test_resolves_references` |
 | U15 | userinfo split at the first `@` | `_parse.py` | `test_browser_cases::test_normal_form_matches_the_browser_href` |
 | U16 | default https port 8443 | `_parse.py` | `test_browser_cases::test_normal_form_matches_the_browser_href` |
 | U17 | port length checked before leading zeros are dropped | `_parse.py` | `test_parse::test_long_ports_are_refused_or_read_without_crashing` |
 | U18 | fragment checked with the path set | `_parse.py` | `test_grammar_oracle::test_the_parser_matches_the_grammar_oracle` |
 | U19 | empty path not written as `/` | `_parse.py` | `test_browser_cases::test_normal_form_matches_the_browser_href` |
 | U20 | host ending in a dot not checked as a number | `_host.py` | `test_validate::test_rejects_invalid_or_non_http_urls[http://1.2.3.4./]` |
-| U21 | `0x` prefix matched as `0X` | `_host.py` | `test_parse::test_each_rule_reports_its_reason[http://a.0x10/]` |
+| U21 | `0x` prefix matched as `0X` | `_host.py` | `test_parse::test_each_rule_reports_its_reason[http://a.0x10/-ambiguous-ipv4]` |
 | U22 | upper-case IPvFuture marker not recognised | `_host.py` | `test_grammar_oracle::test_the_parser_matches_the_grammar_oracle` |
-| U23 | CLI status reset by a later valid URL | `_cli.py` | `test_cli::test_valid_url_after_invalid_url_retains_failure_status` |
-| U24 | lone CR on stdin not a line end | `_stdin.py` | `test_cli_stdin_model::test_seeded_streams_match_the_documented_model` |
-| U25 | subclass contents read through an overridable `str()` | `_text.py` | `test_poison_strings::test_parsers_see_only_the_stored_text` |
+| U23 | CLI status reset by a later valid URL | `_cli.py` | `test_cli::test_valid_url_after_invalid_url_retains_failure_status[arguments-normal]` |
+| U24 | lone CR on stdin not a line end | `_stdin.py` | `test_cli_stdin_model::test_seeded_streams_match_the_documented_model[0]` |
+| U25 | subclass contents read through an overridable `str()` | `_text.py` | `test_poison_strings::test_parsers_see_only_the_stored_text[True-RaisingStr]` |
+| U26 | CLI output not flushed before returning | `_cli.py` | `test_cli_pipe::test_buffered_output_is_flushed_before_returning` |
+| U27 | closed pipe EINVAL not recognised on Windows | `_cli.py` | `test_cli_pipe::test_a_closed_stdout_pipe_exits_one_without_any_message` |
+
+## QA lens round of 2026-12-11 (on `bd03f0a`)
+
+Lenses b, d and e passed (lens e: 58 of 58 mutations killed); lenses a and c failed on
+two findings, both fixed in `0af94bc`:
+
+- a: GUIDE named `main`, a private function, when describing the command line; it now
+  says "the CLI's URL arguments".
+- c: with its standard output closed early (`| head -c 10`) the CLI printed an `OSError`
+  or `BrokenPipeError` traceback. It now flushes inside `main` and exits 1 quietly, with
+  Windows `EINVAL` treated as a closed pipe, as in viaheader. Contracts in
+  `tests/test_cli_pipe.py` (a real child process with its stdout closed, `EINVAL` on
+  Windows only, the replaced `sys.stdout`, the final flush): all four failed on
+  `bd03f0a` and pass on `0af94bc`. Documented in README, GUIDE and CHANGELOG 1.0.0.
 
 ## Earlier QA rounds
 
